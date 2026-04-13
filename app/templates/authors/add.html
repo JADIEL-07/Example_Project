@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="d-flex align-items-center mb-4">
+        <a href="javascript:history.back()" class="text-dark me-3" title="Volver atrás">
+            <i class="bi bi-arrow-left-circle fs-2"></i>
+        </a>
+        <h1 class="mb-0">Agregar Autor</h1>
+    </div>
+    <form action="{{ url_for('author.add') }}" method="post" class="form-group p-4 border rounded shadow-sm">
+        <div class="mb-3">
+            <label for="nameAuthor" class="form-label">Nombre:</label>
+            <input type="text" id="nameAuthor" name="nameAuthor" class="form-control rounded-pill" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="nationalityAuthor" class="form-label">Nacionalidad:</label>
+            <input type="text" id="nationalityAuthor" name="nationalityAuthor" class="form-control rounded-pill" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary rounded-pill">Agregar Autor</button>
+    </form>
+{% endblock %}
+

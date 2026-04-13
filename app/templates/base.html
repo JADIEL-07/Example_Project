@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" class="h-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Aplicación</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap/css/bootstrap.css')}}">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}"> 
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.12.1/font/bootstrap-icons.min.css">
+</head>
+
+<body class="d-flex flex-column h-100 bg-app-gradient">
+    {% if current_user.is_authenticated %}
+    <!-- Sidebar Toggle Button (Hammer Menu) -->
+    <div class="sidebar-toggle-container p-3 d-flex align-items-center">
+        <button class="btn btn-primary rounded-circle shadow" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+        <h3 class="ms-3 mb-0 text-dark fw-bold">Biblioteca</h3>
+    </div>
+  
+    {% include 'menu.html' %}
+    {% endif %}
+
+    <main class="flex-shrink-0">
+        <div class="container-xl mt-2 mx-auto">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}             
+                    {% for category, message in messages %}
+                        <div class="flash-message alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="content-wrapper p-4 bg-white rounded-4 shadow-sm min-vh-75">
+                {% set page_title = self.titulo_pagina() | trim %}
+                {% if page_title %}
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <h2 class="text-primary fw-bold mb-0">{{ page_title }}</h2>
+                </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .bg-app-gradient {
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            background-attachment: fixed;
+        }
+        .sidebar-toggle-container {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .content-wrapper {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .min-vh-75 {
+            min-height: 75vh;
+        }
+        .badge {
+            font-weight: 500;
+        }
+    </style>
+
+  <footer class="footer mt-auto py-3 bg-dark text-white">
+    <div class="container text-center">
+      <span class="text-white">&copy; 2024 Mi Aplicación. Esta obra está bajo una <a href="http://creativecommons.org/licenses/by/4.0/" class="text-white">Licencia Creative Commons Atribución 4.0 Internacional</a>.</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='bootstrap/js/bootstrap.bundle.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Historial de Acciones Administrativas{% endblock %}
+{% block content %}
+<div class="table-responsive">
+    <table class="table table-hover table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Fecha y Hora</th>
+                <th>Administrador</th>
+                <th>Acción</th>
+                <th>Objetivo</th>
+                <th>Descripción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td class="text-nowrap small text-muted">
+                    <i class="bi bi-clock"></i> {{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                </td>
+                <td>
+                    <span class="badge bg-primary">
+                        <i class="bi bi-person-badge"></i> {{ log.admin.nameUser }}
+                    </span>
+                </td>
+                <td>
+                    {% if 'BORRADO' in log.action_type %}
+                    <span class="badge bg-danger">
+                    {% elif 'CAMBIO' in log.action_type %}
+                    <span class="badge bg-warning text-dark">
+                    {% else %}
+                    <span class="badge bg-info text-white">
+                    {% endif %}
+                        {{ log.action_type }}
+                    </span>
+                </td>
+                <td class="fw-bold">{{ log.target_user_name }}</td>
+                <td><small>{{ log.description }}</small></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center py-4 text-muted">
+                    <i class="bi bi-info-circle fs-4 d-block mb-2"></i>
+                    No se han registrado acciones aún.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-4">
+    <a href="{{ url_for('post.index') }}" class="btn btn-outline-secondary rounded-pill">
+        <i class="bi bi-arrow-left"></i> Volver al Inicio
+    </a>
+</div>
+{% endblock %}

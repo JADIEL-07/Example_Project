@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Detalle del Autor{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-header bg-primary text-white py-3">
+                <div class="d-flex align-items-center">
+                    <a href="javascript:history.back()" class="text-white me-3">
+                        <i class="bi bi-arrow-left-circle fs-4"></i>
+                    </a>
+                    <h4 class="mb-0"><i class="bi bi-person-badge"></i> Perfil del Autor</h4>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <table class="table table-borderless">
+                    <tr>
+                        <th class="text-muted" style="width: 30%;">ID Autor:</th>
+                        <td><span class="badge bg-light text-dark fw-bold">#{{ author.idAuthor }}</span></td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Nombre Completo:</th>
+                        <td class="fs-5 fw-bold text-primary">{{ author.nameAuthor }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Nacionalidad:</th>
+                        <td><span class="badge bg-info text-white">{{ author.nationalityAuthor }}</span></td>
+                    </tr>
+                </table>
+                <hr>
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{{ url_for('author.index') }}" class="btn btn-outline-secondary rounded-pill">
+                        <i class="bi bi-list-ul"></i> Ver Todos
+                    </a>
+                    {% if current_user.rol == 'admin' %}
+                    <a href="{{ url_for('author.edit', id=author.idAuthor) }}" class="btn btn-warning rounded-pill text-white">
+                        <i class="bi bi-pencil-square"></i> Editar Info
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block titulo_pagina %}{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center align-items-center">
+        <!-- Columna de Bienvenida -->
+        <div class="col-lg-6 mb-5 mb-lg-0 text-center text-lg-start">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-4 py-3 rounded-pill mb-4 fw-bold shadow-sm" style="font-size: 1.1rem;">
+                <i class="bi bi-stars me-2 fs-5"></i> Bienvenido a tu portal
+            </span>
+            <h1 class="display-3 fw-bold ls-tight mb-4" style="color: #0d6efd;">
+                Biblioteca Virtual <br />
+                <span class="text-dark">Tu puerta al conocimiento</span>
+            </h1>
+            <p class="text-muted fs-5 mb-4">Accede a nuestra colección exclusiva de recursos digitales y gestiona tus préstamos de forma sencilla.</p>
+        </div>
+
+        <!-- Columna del Formulario -->
+        <div class="col-lg-5">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    <h2 class="fw-bold mb-4 text-center">Iniciar Sesión</h2>
+                    <form method="post" action="{{ url_for('auth.login') }}">
+                        <div class="form-floating mb-3">
+                            <input type="text" name="nameUser" id="nameUser" class="form-control" placeholder="Usuario" required>
+                            <label for="nameUser">Nombre de Usuario</label>
+                        </div>
+                        <div class="form-floating mb-4">
+                            <input type="password" name="passwordUser" id="passwordUser" class="form-control" placeholder="Contraseña" required>
+                            <label for="passwordUser">Contraseña</label>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Entrar al Sistema
+                            </button>
+                            <hr class="my-4">
+                            <p class="text-center text-muted small mb-2">¿Nuevo en la biblioteca?</p>
+                            <a href="{{ url_for('user.add') }}" class="btn btn-outline-secondary btn-md rounded-pill">
+                                <i class="bi bi-person-plus me-2"></i>Crear una Cuenta
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ls-tight {
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+    }
+    .form-floating > .form-control:focus ~ label,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label {
+        color: #0d6efd;
+    }
+    body {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+</style>
+
+{% endblock %}

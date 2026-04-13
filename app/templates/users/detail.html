@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Usuario {{ user.nameUser }}{% endblock %}
+{% block content %}
+    <div class="container">
+        <div class="d-flex align-items-center mb-4">
+            <a href="javascript:history.back()" class="text-dark me-3" title="Volver atrás">
+                <i class="bi bi-arrow-left-circle fs-2"></i>
+            </a>
+            <h1 class="mb-0">Detalle de Usuario</h1>
+        </div>
+        <table class="table table-bordered">
+            <tr>
+                <th>ID</th>
+                <td>{{ user.idUser }}</td>
+            </tr>
+            <tr>
+                <th>Nombre</th>
+                <td>{{ user.nameUser }}</td>
+            </tr>
+        </table>
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('user.edit', id=user.idUser) }}" class="btn btn-primary btn-sm mb-1">
+                <i class="bi bi-pencil-square"></i> Editar Usuario
+            </a>
+            
+            {% if current_user.idUser == user.idUser %}
+            <a href="{{ url_for('user.change_password') }}" class="btn btn-warning btn-sm mb-1">
+                <i class="bi bi-shield-lock"></i> Cambiar Mi Contraseña
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('user.delete', id=user.idUser) }}" class="btn btn-danger btn-sm mb-1">
+                <i class="bi bi-trash"></i> Eliminar
+            </a>
+        </div>
+        <h2 class="text-center">Código QR</h2>
+        <div class="text-center">
+            <img src="{{ url_for('user.generate_qr', id=user.idUser) }}" alt="QR Code" class="img-fluid">
+        </div>
+    </div>
+{% endblock %}

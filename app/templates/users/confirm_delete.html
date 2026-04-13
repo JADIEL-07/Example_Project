@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Confirmar Eliminación{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-lg">
+            <div class="card-header bg-danger text-white d-flex align-items-center">
+                <a href="javascript:history.back()" class="text-white me-3" title="Volver atrás">
+                    <i class="bi bi-arrow-left-circle fs-4"></i>
+                </a>
+                <h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Peligro: Eliminación de Cuenta</h4>
+            </div>
+            <div class="card-body">
+                <p>Estás a punto de eliminar permanentemente la cuenta de <strong>{{ user.nameUser }}</strong> ({{ user.email }}).</p>
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle"></i> Solo se eliminarán los datos de la cuenta y el perfil personal. El historial de acciones registrará tu nombre como responsable.
+                </div>
+                
+                <form action="{{ url_for('user.delete', id=user.idUser) }}" method="POST">
+                    <div class="mb-3">
+                        <label for="reason" class="form-label font-weight-bold">Descripción / Motivo de la eliminación:</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3" placeholder="Ej: Petición del usuario, Incumplimiento de normas..." required></textarea>
+                        <small class="text-muted">Este campo es obligatorio para mantener la transparencia en el historial.</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Confirmar y Eliminar permanentemente
+                        </button>
+                        <a href="{{ url_for('user.index') }}" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

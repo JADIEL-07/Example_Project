@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Editar Usuario {{ user.nameUser }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="javascript:history.back()" class="text-dark me-3" title="Volver atrás">
+        <i class="bi bi-arrow-left-circle fs-2"></i>
+    </a>
+    <h1 class="mb-0">Editar Usuario</h1>
+</div>
+<form action="{{ url_for('user.edit', id=user.idUser) }}" method="post" class="needs-validation" novalidate>
+    <div class="form-group mb-3">
+        <label for="nameUser" class="form-label">Nombre:</label>
+        <input type="text" id="nameUser" name="nameUser" value="{{ user.nameUser }}" required class="form-control">
+    </div>
+
+
+    <div class="form-group mb-3">
+        <label for="email" class="form-label">Email:</label>
+        <input type="email" id="email" name="email" value="{{ user.email }}" required class="form-control"
+               pattern="^[^@]{5,}@[^@]+\.[^@]+$"
+               title="Mínimo 5 caracteres antes del @ y formato de correo válido.">
+        <div class="invalid-feedback">
+            El correo debe tener al menos 5 caracteres antes del @ y ser vlido.
+        </div>
+        <small class="text-muted">Mínimo 5 caracteres antes del @.</small>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="passwordUser" class="form-label">Nueva Contrasea (dejar en blanco para no cambiar):</label>
+        <input type="password" id="passwordUser" name="passwordUser"
+            class="form-control"
+            minlength="8" pattern="^(?=.*[A-Z])(?=.*\d).{8,}$"
+            title="Si se cambia: mínimo 8 caracteres, incluyendo al menos una mayúscula y un número.">
+        <div class="invalid-feedback">
+            La nueva contrasea debe tener al menos 8 caracteres, una mayscula y un nmero.
+        </div>
+        <small class="text-muted">Dejar vacío para mantener la actual. Requisitos: 8+ caracteres, 1 mayúscula, 1 número.</small>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="rol" class="form-label">Rol:</label>
+        <select id="rol" name="rol" class="form-select">
+            <option value="user" {% if user.rol == 'user' %}selected{% endif %}>Usuario (Solo Ver)</option>
+            <option value="admin" {% if user.rol == 'admin' %}selected{% endif %}>Administrador (Acceso Total)</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Actualizar Usuario</button>
+</form>
+
+{% endblock %}

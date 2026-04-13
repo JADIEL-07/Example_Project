@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Agregar Usuario{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('user.index') }}" class="text-dark me-3" title="Volver al listado">
+    {% else %}
+    <a href="{{ url_for('auth.login') }}" class="text-dark me-3" title="Volver al inicio">
+    {% endif %}
+        <i class="bi bi-arrow-left-circle fs-2"></i>
+    </a>
+    <h1 class="mb-0">Agregar Usuario</h1>
+</div>
+<form action="{{ url_for('user.add') }}" method="post" class="needs-validation" novalidate>
+    <div class="form-group mb-3">
+        <label for="nameUser" class="form-label">Nombre:</label>
+        <input type="text" id="nameUser" name="nameUser" required class="form-control">
+        <div class="invalid-feedback">
+            Por favor, ingrese un nombre de usuario.
+        </div>
+    </div>
+    
+    <div class="form-group mb-3">
+        <label for="passwordUser" class="form-label">Contrasea:</label>
+        <input type="password" id="passwordUser" name="passwordUser" required class="form-control" 
+               minlength="8" pattern="^(?=.*[A-Z])(?=.*\d).{8,}$"
+               title="Mínimo 8 caracteres, incluyendo al menos una mayúscula y un número.">
+        <div class="invalid-feedback">
+            La contrasea debe tener al menos 8 caracteres, una mayscula y un nmero.
+        </div>
+        <small class="text-muted">Mínimo 8 caracteres, una mayúscula y un número.</small>
+    </div>
+    <div class="form-group mb-3">
+        <label for="email" class="form-label">Email:</label>
+        <input type="email" id="email" name="email" required class="form-control"
+               pattern="^[^@]{5,}@[^@]+\.[^@]+$"
+               title="Mínimo 5 caracteres antes del @ y formato de correo válido.">
+        <div class="invalid-feedback">
+            El correo debe tener al menos 5 caracteres antes del @ y ser vlido.
+        </div>
+        <small class="text-muted">Mínimo 5 caracteres antes del @ (ej. biblio@gmail.com).</small>
+    </div>
+    {% if current_user.is_authenticated and current_user.rol == 'admin' %}
+    <div class="form-group mb-3">
+        <label for="rol" class="form-label">Rol:</label>
+        <select id="rol" name="rol" class="form-select">
+            <option value="user" selected>Usuario (Solo Ver)</option>
+            <option value="admin">Administrador (Acceso Total)</option>
+        </select>
+    </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Agregar Usuario</button>
+</form>
+
+{% endblock %}
