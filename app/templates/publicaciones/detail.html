@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Detalle de Publicación{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h3 class="card-title fw-bold">{{ pub.titulo }}</h3>
+        <div class="mb-3">
+            <span class="badge bg-primary"><i class="bi bi-person me-1"></i>{{ pub.usuario.nameUser }}</span>
+        </div>
+        <hr>
+        <div class="card-text" style="white-space: pre-wrap;">{{ pub.contenido }}</div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mt-4">
+    <a href="{{ url_for('publicacion.index') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Volver al listado
+    </a>
+    {% if current_user.rol == 'admin' or current_user.idUser == pub.usuario_id %}
+    <a href="{{ url_for('publicacion.edit', id=pub.id) }}" class="btn btn-warning text-white">
+        <i class="bi bi-pencil me-1"></i> Editar
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

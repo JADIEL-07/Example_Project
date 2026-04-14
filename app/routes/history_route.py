@@ -10,7 +10,7 @@ bp = Blueprint('history', __name__, url_prefix='/History')
 def index():
     if current_user.rol != 'admin':
         flash('No tienes permisos para acceder al historial.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
 
     # Obtenemos todo el historial, ordenado por el más reciente
     logs = Historial.query.order_by(Historial.timestamp.desc()).all()

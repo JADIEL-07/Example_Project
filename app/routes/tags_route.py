@@ -48,12 +48,6 @@ def edit(id):
     
     return render_template('tags/edit.html', etiqueta=tag)
 
-@bp.route('/list/<int:id>')
-@login_required
-def list(id):
-    tag = Tag.query.get_or_404(id)
-    posts = tag.posts
-    return render_template('tags/list.html', etiqueta=tag, publicaciones=posts)
 
 @bp.route('/delete/<int:id>')
 @login_required

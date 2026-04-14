@@ -9,7 +9,6 @@
     {% endif %}
         <i class="bi bi-arrow-left-circle fs-2"></i>
     </a>
-    <h1 class="mb-0">Agregar Usuario</h1>
 </div>
 <form action="{{ url_for('user.add') }}" method="post" class="needs-validation" novalidate>
     <div class="form-group mb-3">
@@ -21,12 +20,12 @@
     </div>
     
     <div class="form-group mb-3">
-        <label for="passwordUser" class="form-label">Contrasea:</label>
+        <label for="passwordUser" class="form-label">Contraseña:</label>
         <input type="password" id="passwordUser" name="passwordUser" required class="form-control" 
                minlength="8" pattern="^(?=.*[A-Z])(?=.*\d).{8,}$"
                title="Mínimo 8 caracteres, incluyendo al menos una mayúscula y un número.">
         <div class="invalid-feedback">
-            La contrasea debe tener al menos 8 caracteres, una mayscula y un nmero.
+            La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.
         </div>
         <small class="text-muted">Mínimo 8 caracteres, una mayúscula y un número.</small>
     </div>
@@ -36,10 +35,22 @@
                pattern="^[^@]{5,}@[^@]+\.[^@]+$"
                title="Mínimo 5 caracteres antes del @ y formato de correo válido.">
         <div class="invalid-feedback">
-            El correo debe tener al menos 5 caracteres antes del @ y ser vlido.
+            El correo debe tener al menos 5 caracteres antes del @ y ser válido.
         </div>
         <small class="text-muted">Mínimo 5 caracteres antes del @ (ej. biblio@gmail.com).</small>
     </div>
+
+    {% if not current_user.is_authenticated or not is_admin %}
+    <!-- Info de verificación por código -->
+    <div class="alert alert-info d-flex align-items-start mb-3" role="alert">
+        <i class="bi bi-envelope-check fs-4 me-3 mt-1"></i>
+        <div>
+            <strong>Verificación de correo requerida</strong><br>
+            <small>Al enviar el formulario, recibirás un código de verificación de 6 dígitos en tu correo electrónico para confirmar que es real.</small>
+        </div>
+    </div>
+    {% endif %}
+
     {% if current_user.is_authenticated and current_user.rol == 'admin' %}
     <div class="form-group mb-3">
         <label for="rol" class="form-label">Rol:</label>
@@ -49,7 +60,14 @@
         </select>
     </div>
     {% endif %}
-    <button type="submit" class="btn btn-primary">Agregar Usuario</button>
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-person-plus me-2"></i>
+        {% if current_user.is_authenticated and current_user.rol == 'admin' %}
+            Agregar Usuario
+        {% else %}
+            Registrarse y Verificar Correo
+        {% endif %}
+    </button>
 </form>
 
 {% endblock %}

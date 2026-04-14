@@ -23,26 +23,22 @@ def create_app():
 
     # Import all models so they are registered with SQLAlchemy
     from .models.users import User
-    from .models.authors import Author
-    from .models.rooms import Room
+    from .models.publicacion import Publicacion
     from .models.perfil import Perfil
-    from .models.posts import Post
     from .models.tags import Tag
     from .models.historial import Historial
 
     # Register blueprints
     from app.routes import (
-        auth, author_routes, users_route, 
-        room_routes, users_route_async, perfil_route,
-        posts_route, tags_route, buscador_route, history_route
+        auth, users_route, 
+        publicacion_routes, users_route_async, perfil_route,
+        tags_route, buscador_route, history_route
     )
     app.register_blueprint(auth.bp)
-    app.register_blueprint(author_routes.bp)
     app.register_blueprint(users_route.bp)
-    app.register_blueprint(room_routes.bp)
+    app.register_blueprint(publicacion_routes.bp)
     app.register_blueprint(users_route_async.bp)
     app.register_blueprint(perfil_route.bp)
-    app.register_blueprint(posts_route.bp)
     app.register_blueprint(tags_route.bp)
     app.register_blueprint(buscador_route.bp)
     app.register_blueprint(history_route.bp)

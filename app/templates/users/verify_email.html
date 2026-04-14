@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Verificar Correo Electrónico{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle mb-3" 
+                 style="width: 80px; height: 80px;">
+                <i class="bi bi-envelope-check text-primary" style="font-size: 2rem;"></i>
+            </div>
+            <h4 class="fw-bold">Revisa tu correo</h4>
+            <p class="text-muted">
+                Hemos enviado un código de verificación de 6 dígitos a<br>
+                <strong class="text-primary">{{ email }}</strong>
+            </p>
+        </div>
+
+        <form action="{{ url_for('user.verify_email') }}" method="post" class="needs-validation" novalidate>
+            <div class="form-group mb-4">
+                <label for="code" class="form-label fw-bold">Código de verificación:</label>
+                <input type="text" id="code" name="code" required 
+                       class="form-control form-control-lg text-center fw-bold"
+                       maxlength="6" minlength="6" pattern="\d{6}"
+                       placeholder="● ● ● ● ● ●"
+                       style="letter-spacing: 12px; font-size: 1.5rem;"
+                       autocomplete="one-time-code" inputmode="numeric">
+                <div class="invalid-feedback text-center">
+                    Ingresa el código de 6 dígitos.
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 mb-3">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-circle me-2"></i>Verificar y Crear Cuenta
+                </button>
+            </div>
+        </form>
+
+        <div class="text-center">
+            <p class="text-muted small mb-2">¿No recibiste el código?</p>
+            <a href="{{ url_for('user.resend_code') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-clockwise me-1"></i>Reenviar código
+            </a>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex align-items-start text-muted small">
+            <i class="bi bi-clock me-2 mt-1"></i>
+            <span>El código expira en <strong>5 minutos</strong>. Si expira, deberás registrarte de nuevo.</span>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="{{ url_for('user.add') }}" class="text-muted small">
+                <i class="bi bi-arrow-left me-1"></i>Volver al formulario de registro
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -23,11 +23,6 @@
                 </div>
             </div>
 
-            <!-- Libros / Publicaciones -->
-            <a href="{{ url_for('post.index') }}"
-                class="list-group-item list-group-item-action bg-dark text-white border-0 py-3">
-                <i class="bi bi-book me-3 fs-5"></i> Libros
-            </a>
 
             {% if current_user.rol == 'admin' %}
             <!-- Usuarios -->
@@ -37,16 +32,11 @@
             </a>
             {% endif %}
 
-            <!-- Autores -->
-            <a href="{{ url_for('author.index') }}"
-                class="list-group-item list-group-item-action bg-dark text-white border-0 py-3">
-                <i class="bi bi-person-lines-fill me-3 fs-5"></i> Autores
-            </a>
 
-            <!-- Salas -->
-            <a href="{{ url_for('room.index') }}"
+            <!-- Publicaciones -->
+            <a href="{{ url_for('publicacion.index') }}"
                 class="list-group-item list-group-item-action bg-dark text-white border-0 py-3">
-                <i class="bi bi-door-open me-3 fs-5"></i> Salas
+                <i class="bi bi-journal-text me-3 fs-5"></i> Publicaciones
             </a>
 
             {% if current_user.rol == 'admin' %}
@@ -67,6 +57,11 @@
             <a href="{{ url_for('tag.index') }}"
                 class="list-group-item list-group-item-action bg-dark text-white border-0 py-3">
                 <i class="bi bi-tags me-3 fs-5"></i> Etiquetas
+            </a>
+
+            <!-- Tema Oscuro / Claro -->
+            <a href="#" id="theme-toggle" class="list-group-item list-group-item-action bg-dark text-white border-0 py-3">
+                <i id="theme-icon" class="bi bi-moon-fill me-3 fs-5"></i> <span id="theme-text">Modo Oscuro</span>
             </a>
 
             <div class="mt-auto border-top border-secondary">

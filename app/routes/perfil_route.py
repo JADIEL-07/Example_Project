@@ -31,7 +31,7 @@ def add():
     
     if current_user.rol != 'admin' and target_user_id != current_user.idUser:
         flash('No tienes permiso para crear este perfil.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
 
     existing_perfil = Perfil.query.filter_by(user_id=target_user_id).first()
     if existing_perfil:
@@ -50,7 +50,7 @@ def add():
 
         flash('Perfil creado exitosamente.', 'success')
         if target_user_id == current_user.idUser:
-            return redirect(url_for('post.index'))
+            return redirect(url_for('publicacion.index'))
         else:
             return redirect(url_for('user.index'))
 
@@ -64,7 +64,7 @@ def edit(id):
     # Solo el dueño o un admin pueden editar
     if perfil.user_id != current_user.idUser and current_user.rol != 'admin':
         flash('No tienes permiso para editar este perfil.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
 
     if request.method == 'POST':
         perfil.bio = request.form.get('bio', '')

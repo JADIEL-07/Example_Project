@@ -12,10 +12,11 @@
                 {% for pub in results.publicaciones %}
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
-                            <strong>{{ pub.tituloPublicacion }}</strong>
-                            <p class="mb-0 small text-muted">{{ pub.contenidoPublicacion[:100] }}...</p>
+                            <strong>{{ pub.titulo }}</strong>
+                            <p class="mb-0 small text-muted">{{ pub.contenido[:100] }}...</p>
+                            <small class="text-primary"><i class="bi bi-person"></i> {{ pub.usuario.nameUser }}</small>
                         </div>
-                        <a href="{{ url_for('post.list', id=pub.idPublicacion) }}" class="btn btn-sm btn-outline-primary">Ver</a>
+                        <a href="{{ url_for('publicacion.detail', id=pub.id) }}" class="btn btn-sm btn-outline-primary">Ver</a>
                     </li>
                 {% endfor %}
                 </ul>
@@ -23,47 +24,12 @@
                 <p class="text-muted">No se encontraron publicaciones.</p>
             {% endif %}
         </div>
-
-        <div class="mb-4">
-            <h5>Autores ({{ results.autores|length }})</h5>
-            {% if results.autores %}
-                <ul class="list-group">
-                {% for autor in results.autores %}
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        {{ autor.nameAuthor }}
-                        <a href="{{ url_for('author.list', id=autor.idAuthor) }}" class="btn btn-sm btn-outline-primary">Ver libros</a>
-                    </li>
-                {% endfor %}
-                </ul>
-            {% else %}
-                <p class="text-muted">No se encontraron autores.</p>
-            {% endif %}
-        </div>
-
-        <div class="mb-4">
-            <h5>Salas ({{ results.salas|length }})</h5>
-            {% if results.salas %}
-                <ul class="list-group">
-                {% for sala in results.salas %}
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <div>
-                            <strong>{{ sala.name }}</strong>
-                            <p class="mb-0 small text-muted">{{ sala.description }}</p>
-                        </div>
-                        <a href="{{ url_for('room.index') }}" class="btn btn-sm btn-outline-primary">Ver Listado</a>
-                    </li>
-                {% endfor %}
-                </ul>
-            {% else %}
-                <p class="text-muted">No se encontraron salas.</p>
-            {% endif %}
-        </div>
     {% else %}
         <p class="alert alert-info">Por favor, ingresa un término de búsqueda.</p>
     {% endif %}
 
     <div class="mt-4">
-        <a href="{{ url_for('post.index') }}" class="btn btn-secondary">Volver al Inicio</a>
+        <a href="{{ url_for('publicacion.index') }}" class="btn btn-secondary">Volver a Publicaciones</a>
     </div>
 </div>
 {% endblock %}

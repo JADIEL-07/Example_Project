@@ -15,13 +15,13 @@ def login():
         if user and user.check_password(passwordUser):
             login_user(user)
             flash("¡Inicio de sesión exitoso!", "success")
-            return redirect(url_for('post.index'))
+            return redirect(url_for('publicacion.index'))
         
         flash('Nombre de usuario o contraseña mal escritos. Por favor, intenta de nuevo.', 'danger')
         return redirect(url_for('auth.login'))
     
     if current_user.is_authenticated:
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
     
     response = make_response(render_template("login.html"))
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"

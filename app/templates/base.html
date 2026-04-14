@@ -9,6 +9,11 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}"> 
     <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap-icons.min.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.12.1/font/bootstrap-icons.min.css">
+    <!-- Script para cargar tema antes de renderizar (evita parpadeo) -->
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+    </script>
 </head>
 
 <body class="d-flex flex-column h-100 bg-app-gradient">
@@ -71,15 +76,79 @@
         .badge {
             font-weight: 500;
         }
+
+        /* Estilos personalizados para el tema oscuro */
+        [data-bs-theme="dark"] .bg-app-gradient {
+            background: linear-gradient(135deg, #121212 0%, #212529 100%);
+        }
+        [data-bs-theme="dark"] .sidebar-toggle-container {
+            background: rgba(33, 37, 41, 0.8);
+        }
+        [data-bs-theme="dark"] .sidebar-toggle-container h3,
+        [data-bs-theme="dark"] .text-dark {
+            color: #f8f9fa !important;
+        }
+        [data-bs-theme="dark"] .content-wrapper,
+        [data-bs-theme="dark"] .bg-white {
+            background-color: #212529 !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
+            color: #f8f9fa !important;
+        }
+        [data-bs-theme="dark"] h2.text-primary,
+        [data-bs-theme="dark"] .text-primary {
+            color: #6ea8fe !important;
+        }
+        [data-bs-theme="dark"] .table {
+            color: #f8f9fa;
+        }
+        [data-bs-theme="dark"] .table-striped>tbody>tr:nth-of-type(odd)>* {
+            color: #f8f9fa;
+        }
+        [data-bs-theme="dark"] .offcanvas-header,
+        [data-bs-theme="dark"] .border-bottom {
+            border-color: rgba(255,255,255,0.1) !important;
+        }
     </style>
 
-  <footer class="footer mt-auto py-3 bg-dark text-white">
+  <footer class="footer mt-auto py-3 bg-dark text-white border-top border-secondary">
     <div class="container text-center">
       <span class="text-white">&copy; 2024 Mi Aplicación. Esta obra está bajo una <a href="http://creativecommons.org/licenses/by/4.0/" class="text-white">Licencia Creative Commons Atribución 4.0 Internacional</a>.</span>
     </div>
   </footer>
 
   <script src="{{ url_for('static', filename='bootstrap/js/bootstrap.bundle.js') }}"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeText = document.getElementById('theme-text');
+        
+        if (themeToggleBtn) {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+            updateMenuUI(currentTheme);
+
+            themeToggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                let newTheme = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateMenuUI(newTheme);
+            });
+        }
+
+        function updateMenuUI(theme) {
+            if (!themeIcon || !themeText) return;
+            if (theme === 'dark') {
+                themeIcon.className = 'bi bi-sun-fill me-3 fs-5';
+                themeText.textContent = 'Modo Diario';
+            } else {
+                themeIcon.className = 'bi bi-moon-fill me-3 fs-5';
+                themeText.textContent = 'Modo Oscuro';
+            }
+        }
+    });
+  </script>
 
 </body>
 </html>

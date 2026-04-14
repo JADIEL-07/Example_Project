@@ -13,7 +13,6 @@
             <tr>
                 <th>ID</th>
                 <th>Nombre</th>
-                <th>Publicaciones</th>
                 <th>Acciones</th>
             </tr>
         </thead>
@@ -22,12 +21,12 @@
             <tr>
                 <td>{{ etiqueta.idEtiqueta }}</td>
                 <td>{{ etiqueta.nombreEtiqueta }}</td>
-                <td>{{ etiqueta.posts|length }}</td>
                 <td>
-                    <a href="{{ url_for('tag.list', id=etiqueta.idEtiqueta) }}" class="btn btn-sm btn-primary"><i class="bi bi-eye"></i></a>
                     {% if current_user.rol == 'admin' %}
-                    <a href="{{ url_for('tag.edit', id=etiqueta.idEtiqueta) }}" class="btn btn-sm btn-warning text-white"><i class="bi bi-pencil"></i></a>
-                    <a href="{{ url_for('tag.delete', id=etiqueta.idEtiqueta) }}" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta etiqueta?')"><i class="bi bi-trash"></i></a>
+                    <a href="{{ url_for('tag.edit', id=etiqueta.idEtiqueta) }}"
+                        class="btn btn-sm btn-warning text-white"><i class="bi bi-pencil"></i></a>
+                    <a href="{{ url_for('tag.delete', id=etiqueta.idEtiqueta) }}" class="btn btn-sm btn-danger"
+                        onclick="return confirm('¿Eliminar esta etiqueta?')"><i class="bi bi-trash"></i></a>
                     {% endif %}
                 </td>
             </tr>

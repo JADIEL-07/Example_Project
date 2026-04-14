@@ -1,0 +1,21 @@
+# Flask / Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+ENV/
+.env
+
+# Base de datos SQLite
+instance/
+*.sqlite
+*.db
+
+# Directorios del sistema
+.VSCode/
+.idea/
+.DS_Store
+
+# Librerías descargadas
+librerias/

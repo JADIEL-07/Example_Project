@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Editar Publicación{% endblock %}
+
+{% block content %}
+<form action="{{ url_for('publicacion.edit', id=pub.id) }}" method="post" class="needs-validation" novalidate>
+    <div class="form-group mb-3">
+        <label for="titulo" class="form-label">Título:</label>
+        <input type="text" class="form-control" id="titulo" name="titulo" value="{{ pub.titulo }}" required maxlength="200">
+        <div class="invalid-feedback">Por favor, ingresa un título.</div>
+    </div>
+    <div class="form-group mb-3">
+        <label for="contenido" class="form-label">Contenido:</label>
+        <textarea class="form-control" id="contenido" name="contenido" rows="8" required>{{ pub.contenido }}</textarea>
+        <div class="invalid-feedback">Por favor, ingresa el contenido.</div>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-warning text-white"><i class="bi bi-save me-1"></i> Guardar Cambios</button>
+        <a href="{{ url_for('publicacion.index') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

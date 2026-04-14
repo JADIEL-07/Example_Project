@@ -1,8 +1,8 @@
 {% extends "base.html" %}
+{% block titulo_pagina %}Agregar Sala{% endblock %}
 
 {% block content %}
 <div class="container mt-5">
-    <h1 class="mb-4">Agregar Sala</h1>
     <form action="{{ url_for('room.add') }}" method="post">
         <div class="form-group">
             <label for="name">Nombre:</label>
@@ -16,4 +16,3 @@
     </form>
 </div>
 {% endblock %}
-

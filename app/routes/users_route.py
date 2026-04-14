@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, jsonify, send_file, flash
+from flask import Blueprint, render_template, request, redirect, url_for, jsonify, send_file, flash, session, current_app
 from flask_login import login_required, current_user
 from app.models.users import User
 from app.models.perfil import Perfil
@@ -8,6 +8,7 @@ from io import BytesIO
 import base64
 import json
 import re
+from datetime import datetime, timedelta
 
 def validate_user_data(email, password=None):
     # Validar Correo: 8 caracteres antes del @, y formato vlido
@@ -39,7 +40,7 @@ bp = Blueprint('user', __name__, url_prefix='/User')
 def index():
     if current_user.rol != 'admin':
         flash('No tienes permisos para ver la lista de usuarios.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
     data = User.query.all()
     return render_template('users/index.html', data=data)
 
@@ -48,7 +49,9 @@ def add():
     # Solo permitir acceso si no está logueado (registro) o si es admin
     if current_user.is_authenticated and current_user.rol != 'admin':
         flash('No tienes permisos para agregar usuarios adicionales.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
+
+    is_admin = current_user.is_authenticated and current_user.rol == 'admin'
 
     if request.method == 'POST':
         nameUser = request.form['nameUser']
@@ -56,7 +59,7 @@ def add():
         email = request.form['email']
         
         # El rol solo puede ser elegido por un admin. Si no, es siempre 'user'.
-        if current_user.is_authenticated and current_user.rol == 'admin':
+        if is_admin:
             rol = request.form.get('rol', 'user')
         else:
             rol = 'user'
@@ -71,31 +74,128 @@ def add():
         if User.query.filter_by(nameUser=nameUser).first():
             flash('El nombre de usuario ya existe.', 'danger')
             return redirect(url_for('user.add'))
-            
-        new_user = User(nameUser=nameUser, email=email, rol=rol)
-        new_user.set_password(passwordUser)
-        db.session.add(new_user)
-        db.session.commit()
-        
-        if not current_user.is_authenticated:
-            # Login automático para el nuevo usuario
-            from flask_login import login_user
-            login_user(new_user)
-            flash('Cuenta creada con éxito. Por favor completa tu perfil.', 'success')
-            return redirect(url_for('perfil.add'))
-        else:
-            # Si lo creó un admin, vuelve a la lista
+
+        # Verificar si el email ya está registrado
+        if User.query.filter_by(email=email).first():
+            flash('Este correo electrónico ya está registrado.', 'danger')
+            return redirect(url_for('user.add'))
+
+        # Si es admin, crear usuario directamente (sin verificación de correo)
+        if is_admin:
+            new_user = User(nameUser=nameUser, email=email, rol=rol)
+            new_user.set_password(passwordUser)
+            db.session.add(new_user)
+            db.session.commit()
             flash(f'Usuario {nameUser} creado con éxito.', 'success')
             return redirect(url_for('user.index'))
 
-    return render_template('users/add.html')
+        # Si NO es admin, enviar código de verificación al correo
+        from app.email_utils import generate_verification_code, send_verification_email
+        
+        code = generate_verification_code()
+        
+        # Guardar datos temporales en la sesión
+        session['pending_user'] = {
+            'nameUser': nameUser,
+            'passwordUser': passwordUser,
+            'email': email,
+            'rol': rol,
+            'code': code,
+            'expires': (datetime.now() + timedelta(minutes=5)).isoformat()
+        }
+        
+        # Enviar el código por email
+        sender_email = current_app.config.get('MAIL_USERNAME')
+        sender_password = current_app.config.get('MAIL_PASSWORD')
+        
+        success, error = send_verification_email(email, code, sender_email, sender_password)
+        if not success:
+            flash(f'Error al enviar el código de verificación: {error}', 'danger')
+            session.pop('pending_user', None)
+            return redirect(url_for('user.add'))
+        
+        flash(f'Se ha enviado un código de verificación a {email}. Revisa tu bandeja de entrada.', 'info')
+        return redirect(url_for('user.verify_email'))
+
+    return render_template('users/add.html', is_admin=is_admin if current_user.is_authenticated else False)
+
+@bp.route('/verify-email', methods=['GET', 'POST'])
+def verify_email():
+    # Verificar que exista un registro pendiente
+    pending = session.get('pending_user')
+    if not pending:
+        flash('No hay ningún registro pendiente de verificación.', 'warning')
+        return redirect(url_for('user.add'))
+    
+    if request.method == 'POST':
+        entered_code = request.form.get('code', '').strip()
+        
+        # Verificar expiración
+        expires = datetime.fromisoformat(pending['expires'])
+        if datetime.now() > expires:
+            session.pop('pending_user', None)
+            flash('El código ha expirado. Por favor, regístrate de nuevo.', 'danger')
+            return redirect(url_for('user.add'))
+        
+        # Verificar código
+        if entered_code != pending['code']:
+            flash('El código ingresado es incorrecto. Inténtalo de nuevo.', 'danger')
+            return render_template('users/verify_email.html', email=pending['email'])
+        
+        # Código correcto → crear el usuario
+        new_user = User(
+            nameUser=pending['nameUser'],
+            email=pending['email'],
+            rol=pending['rol']
+        )
+        new_user.set_password(pending['passwordUser'])
+        db.session.add(new_user)
+        db.session.commit()
+        
+        # Limpiar sesión
+        session.pop('pending_user', None)
+        
+        # Login automático
+        from flask_login import login_user
+        login_user(new_user)
+        flash('¡Cuenta creada con éxito! Tu correo fue verificado correctamente. 🎉', 'success')
+        return redirect(url_for('perfil.add'))
+    
+    return render_template('users/verify_email.html', email=pending['email'])
+
+@bp.route('/resend-code')
+def resend_code():
+    """Reenvía el código de verificación al correo pendiente."""
+    pending = session.get('pending_user')
+    if not pending:
+        flash('No hay ningún registro pendiente de verificación.', 'warning')
+        return redirect(url_for('user.add'))
+    
+    from app.email_utils import generate_verification_code, send_verification_email
+    
+    # Generar nuevo código y actualizar expiración
+    new_code = generate_verification_code()
+    pending['code'] = new_code
+    pending['expires'] = (datetime.now() + timedelta(minutes=5)).isoformat()
+    session['pending_user'] = pending
+    
+    sender_email = current_app.config.get('MAIL_USERNAME')
+    sender_password = current_app.config.get('MAIL_PASSWORD')
+    
+    success, error = send_verification_email(pending['email'], new_code, sender_email, sender_password)
+    if success:
+        flash('Se ha reenviado un nuevo código de verificación a tu correo.', 'info')
+    else:
+        flash(f'Error al reenviar el código: {error}', 'danger')
+    
+    return redirect(url_for('user.verify_email'))
 
 @bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit(id):
     if current_user.rol != 'admin':
         flash('No tienes permisos para editar usuarios.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
 
     user = User.query.get_or_404(id)
     if request.method == 'POST':
@@ -140,7 +240,7 @@ def detail(id):
     # Un usuario puede ver su propio detalle o un admin cualquiera
     if current_user.rol != 'admin' and current_user.idUser != id:
         flash('No tienes permisos para ver este detalle.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
         
     user = User.query.get_or_404(id)
     return render_template('users/detail.html', user=user)
@@ -150,7 +250,7 @@ def detail(id):
 def delete(id):
     if current_user.rol != 'admin':
         flash('No tienes permisos para eliminar usuarios.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
 
     user = User.query.get_or_404(id)
     
@@ -180,7 +280,7 @@ def delete(id):
 def historial():
     if current_user.rol != 'admin':
         flash('No tienes permisos para ver el historial.', 'danger')
-        return redirect(url_for('post.index'))
+        return redirect(url_for('publicacion.index'))
     
     logs = Historial.query.order_by(Historial.timestamp.desc()).all()
     return render_template('users/historial.html', logs=logs)
@@ -221,7 +321,7 @@ def change_password():
         db.session.commit()
         
         flash('Contraseña actualizada con éxito.', 'success')
-        return redirect(url_for('perfil.index') if hasattr(url_for, 'perfil.index') else redirect(url_for('post.index')))
+        return redirect(url_for('perfil.index') if hasattr(url_for, 'perfil.index') else redirect(url_for('publicacion.index')))
 
     return render_template('auth/change_password.html')
 

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Publicaciones{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <a href="{{ url_for('publicacion.add') }}" class="btn btn-success"><i class="bi bi-plus-circle me-1"></i> Nueva Publicación</a>
+</div>
+<div class="table-responsive">
+    <table class="table table-hover table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Contenido</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pub in data %}
+            <tr>
+                <td>{{ pub.id }}</td>
+                <td class="fw-bold">{{ pub.titulo }}</td>
+                <td><span class="badge bg-primary">{{ pub.usuario.nameUser }}</span></td>
+                <td>{{ pub.contenido[:80] }}{% if pub.contenido|length > 80 %}...{% endif %}</td>
+                <td>
+                    <a href="{{ url_for('publicacion.detail', id=pub.id) }}" class="btn btn-sm btn-info text-white" title="Ver"><i class="bi bi-eye"></i></a>
+                    {% if current_user.rol == 'admin' or current_user.idUser == pub.usuario_id %}
+                    <a href="{{ url_for('publicacion.edit', id=pub.id) }}" class="btn btn-sm btn-warning text-white" title="Editar"><i class="bi bi-pencil"></i></a>
+                    <a href="{{ url_for('publicacion.delete', id=pub.id) }}" class="btn btn-sm btn-danger" title="Eliminar"
+                       onclick="return confirm('¿Eliminar esta publicación?')"><i class="bi bi-trash"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                    <i class="bi bi-journal-text fs-3 d-block mb-2"></i>
+                    No hay publicaciones aún. ¡Sé el primero en crear una!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
